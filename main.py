@@ -11,7 +11,10 @@ load_dotenv()
 APP_TOKEN = os.getenv("SODA_APP_TOKEN")
 headers = {"X-App-Token": APP_TOKEN, "Accept": "text/csv"}
 try:
-    response = requests.get("https://data.cityofnewyork.us/api/v3/views/4b4i-vvec/query.csv?pageNumber=1&pageSize=10&app_token={APP_TOKEN}&query=SELECT%20*%20WHERE%20%60vendorid%60%3D2", headers=headers)
+# The token is in the headers, so remove the 'app_token' parameter from the URL.
+    response = requests.get(
+        "https://data.cityofnewyork.us/api/v3/views/4b4i-vvec/query.csv?pageNumber=1&pageSize=10&query=SELECT%20*%20WHERE%20%60vendorid%60%3D2", 
+        headers=headers)    
     response.raise_for_status() # Check for errors like 403 (Forbidden/Bad Token)
     
     test_df = pd.read_csv(io.StringIO(response.text))
@@ -25,3 +28,5 @@ except requests.exceptions.HTTPError as e:
     
 except Exception as e:
     print(f"\n❌ FAILURE: An unexpected error occurred: {e}")
+
+
